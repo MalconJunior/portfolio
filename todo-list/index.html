@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>To-do List</title>
+  <style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  h1 { color: #1f2937; }
+  input {
+    padding: 10px;
+    border: 2px solid #d1d5db;
+    border-radius: 8px;
+    width: 220px;
+  }
+  input:focus { border-color: #2563eb; outline: none; }
+  button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-left: 8px;
+  }
+  button:hover { background: #1d4ed8; }
+  ul {
+    list-style: none;
+    padding: 0;
+    width: 320px;
+  }
+  li {
+    background: white;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  li button {
+    background: #ef4444;
+    padding: 6px 10px;
+    margin-left: 10px;
+  }
+  li button:hover { background: #dc2626; }
+</style>
+</head>
+<body>
+  <h1>Minha To-do List</h1>
+
+  <input id="tarefa" placeholder="Digite uma tarefa">
+  <button onclick="adicionarTarefa()">Adicionar</button>
+
+  <ul id="lista"></ul>
+
+  <script>
+    let tarefas = [];
+
+    async function adicionarTarefa() {
+      const input = document.getElementById('tarefa');
+      const texto = input.value.trim();
+
+      if (texto === '') {
+        alert('Digite uma tarefa primeiro.');
+        return;
+      }
+
+      try {
+        const resposta = await fetch('https://jsonplaceholder.typicode.com/todos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: texto, completed: false })
+        });
+        const nova = await resposta.json();
+        console.log('A API devolveu o id:', nova.id);
+      } catch (erro) {
+        console.log('Não consegui falar com a API, vou salvar só aqui.');
+      }
+
+      tarefas.push({ texto: texto, concluida: false });
+      input.value = '';
+      input.focus();
+      mostrarTarefas();
+    }
+
+    function mostrarTarefas() {
+      const lista = document.getElementById('lista');
+      lista.innerHTML = '';
+
+      tarefas.forEach(function(tarefa, index) {
+        const li = document.createElement('li');
+        li.textContent = tarefa.texto;
+
+        if (tarefa.concluida) {
+          li.style.textDecoration = 'line-through';
+        }
+
+        li.onclick = function() {
+          tarefas[index].concluida = !tarefas[index].concluida;
+          mostrarTarefas();
+        };
+
+        const botao = document.createElement('button');
+        botao.textContent = 'Excluir';
+        botao.onclick = function(event) {
+          event.stopPropagation();
+          excluirTarefa(index);
+        };
+        li.appendChild(botao);
+
+        lista.appendChild(li);
+      });
+    }
+
+    function excluirTarefa(index) {
+      tarefas.splice(index, 1);
+      mostrarTarefas();
+    }
+
+    async function carregarTarefas() {
+      try {
+        const resposta = await fetch('https://jsonplaceholder.typicode.com/todos?_limit=5');
+        const dados = await resposta.json();
+
+        tarefas = dados.map(function(t) {
+          return { texto: t.title, concluida: t.completed };
+        });
+
+        mostrarTarefas();
+      } catch (erro) {
+        console.log('Não consegui carregar da API, vou começar com a lista vazia.');
+      }
+    }
+
+    carregarTarefas();
+  </script>
+</body>
+</html>
