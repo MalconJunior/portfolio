@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard de Gastos</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #eef2f7;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      width: 100%;
+      text-align: center;
+      color: white;
+      background: linear-gradient(135deg, #111827, #7c3aed);
+      margin: 0;
+      padding: 28px 16px;
+      font-size: 28px;
+    }
+    input, select {
+      padding: 12px;
+      border: 2px solid #d1d5db;
+      border-radius: 12px;
+      margin: 6px 4px;
+      background: white;
+      font-size: 15px;
+    }
+    input:focus, select:focus { border-color: #7c3aed; outline: none; }
+    button {
+      background: linear-gradient(135deg, #111827, #7c3aed);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+      margin: 6px 4px;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+    }
+    button:hover { transform: translateY(-1px); }
+    h2 {
+      background: #111827;
+      color: white;
+      padding: 20px 32px;
+      border-radius: 16px;
+      font-size: 26px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+    #totais p {
+      background: white;
+      padding: 12px 16px;
+      margin: 6px 0;
+      border-radius: 12px;
+      border-left: 5px solid #7c3aed;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      font-weight: bold;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      width: 340px;
+    }
+    li {
+      background: white;
+      padding: 14px;
+      margin: 8px 0;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <h1>Meus Gastos</h1>
+
+  <input id="descricao" placeholder="Descrição, ex: lanche">
+  <input id="valor" type="number" placeholder="Valor, ex: 25.50">
+  <select id="categoria">
+    <option>Alimentação</option>
+    <option>Transporte</option>
+    <option>Lazer</option>
+    <option>Estudos</option>
+    <option>Outros</option>
+  </select>
+  <button onclick="adicionarGasto()">Adicionar gasto</button>
+
+  <h2 id="total">Total: R$ 0,00</h2>
+
+  <select id="filtro" onchange="mostrarGastos()">
+    <option>Todas</option>
+    <option>Alimentação</option>
+    <option>Transporte</option>
+    <option>Lazer</option>
+    <option>Estudos</option>
+    <option>Outros</option>
+  </select>
+
+  <div id="totais"></div>
+
+  <ul id="lista"></ul>
+
+  <script>
+    let gastos = JSON.parse(localStorage.getItem('gastos')) || [];
+    mostrarGastos();
+
+    function adicionarGasto() {
+      const descricao = document.getElementById('descricao').value.trim();
+      const valor = Number(document.getElementById('valor').value);
+      const categoria = document.getElementById('categoria').value;
+
+      if (descricao === '' || valor <= 0) {
+        alert('Digite uma descrição e um valor maior que zero.');
+        return;
+      }
+
+      gastos.push({ descricao: descricao, valor: valor, categoria: categoria });
+      document.getElementById('descricao').value = '';
+      document.getElementById('valor').value = '';
+      localStorage.setItem('gastos', JSON.stringify(gastos));
+      mostrarGastos();
+    }
+
+    function mostrarGastos() {
+      const lista = document.getElementById('lista');
+      lista.innerHTML = '';
+
+      const filtro = document.getElementById('filtro').value;
+      let total = 0;
+      let totaisPorCategoria = {};
+
+      gastos.forEach(function(gasto) {
+        if (totaisPorCategoria[gasto.categoria] === undefined) {
+          totaisPorCategoria[gasto.categoria] = 0;
+        }
+        totaisPorCategoria[gasto.categoria] = totaisPorCategoria[gasto.categoria] + gasto.valor;
+
+        if (filtro !== 'Todas' && gasto.categoria !== filtro) {
+          return;
+        }
+
+        total = total + gasto.valor;
+
+        const li = document.createElement('li');
+        li.textContent = gasto.descricao + ' - ' + gasto.categoria + ' - R$ ' + gasto.valor.toFixed(2).replace('.', ',');
+        lista.appendChild(li);
+      });
+
+      document.getElementById('total').textContent = 'Total: R$ ' + total.toFixed(2).replace('.', ',');
+
+      const divTotais = document.getElementById('totais');
+      divTotais.innerHTML = '';
+      for (let categoria in totaisPorCategoria) {
+        const p = document.createElement('p');
+        p.textContent = categoria + ': R$ ' + totaisPorCategoria[categoria].toFixed(2).replace('.', ',');
+        divTotais.appendChild(p);
+      }
+    }
+  </script>
+</body>
+</html>
