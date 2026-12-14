@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Encurtador de URL</title>
+  <style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0f0f1a, #2d1b4e);
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  h1 {
+    color: #a855f7;
+    margin-bottom: 30px;
+  }
+
+  input {
+    padding: 12px;
+    width: 320px;
+    max-width: 90%;
+    border: 2px solid #a855f7;
+    border-radius: 8px;
+    background: #1a1a2e;
+    color: white;
+    font-size: 15px;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: #c084fc;
+  }
+
+  button {
+    padding: 12px 20px;
+    background: #a855f7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 8px;
+  }
+
+  button:hover {
+    background: #9333ea;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    max-width: 600px;
+    margin: 30px auto 0;
+  }
+
+  li {
+    background: #1a1a2e;
+    border: 1px solid #a855f7;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    word-break: break-all;
+  }
+
+  li button {
+    padding: 6px 12px;
+    font-size: 13px;
+    margin-left: 10px;
+  }
+</style>
+</head>
+<body>
+  <h1>Encurtador de URL</h1>
+
+  <input id="url" placeholder="Cole a URL longa aqui, ex: https://www.google.com">
+  <button onclick="encurtar()">Encurtar</button>
+
+  <ul id="lista"></ul>
+
+  <script>
+    let links = JSON.parse(localStorage.getItem('links')) || [];
+    mostrarLinks();
+
+    function gerarCodigo() {
+      const caracteres = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let codigo = '';
+      for (let i = 0; i < 6; i++) {
+        codigo += caracteres[Math.floor(Math.random() * caracteres.length)];
+      }
+      return codigo;
+    }
+
+    function encurtar() {
+      const url = document.getElementById('url').value.trim();
+
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        alert('Digite uma URL começando com http:// ou https://');
+        return;
+      }
+
+      const codigo = gerarCodigo();
+      const curto = 'https://meulink.dev/' + codigo;
+
+      links.push({ original: url, curto: curto });
+      localStorage.setItem('links', JSON.stringify(links));
+
+      document.getElementById('url').value = '';
+      mostrarLinks();
+    }
+
+    function mostrarLinks() {
+      const lista = document.getElementById('lista');
+      lista.innerHTML = '';
+
+      links.forEach(function(link) {
+        const li = document.createElement('li');
+        li.textContent = link.curto + ' -> ' + link.original + ' ';
+
+        const botaoCopiar = document.createElement('button');
+        botaoCopiar.textContent = 'Copiar';
+        botaoCopiar.onclick = function() {
+          navigator.clipboard.writeText(link.curto);
+          alert('Link copiado: ' + link.curto);
+        };
+
+        li.appendChild(botaoCopiar);
+        lista.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>
