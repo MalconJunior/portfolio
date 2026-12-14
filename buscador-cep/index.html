@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Buscador de CEP</title>
+</head>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px;
+    margin: 0;
+  }
+
+  h1 {
+    color: #1f2937;
+  }
+
+  input {
+    padding: 12px;
+    font-size: 16px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    width: 220px;
+  }
+
+  input:focus {
+    border-color: #2563eb;
+  }
+
+  button {
+    padding: 12px 20px;
+    font-size: 16px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+
+  button:hover {
+    background: #1d4ed8;
+  }
+
+  #resultado {
+    margin-top: 20px;
+    background: white;
+    padding: 16px 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    width: 300px;
+  }
+
+  #resultado p {
+    margin: 6px 0;
+  }
+</style>
+<body>
+  <h1>Buscador de CEP</h1>
+
+  <input id="cep" placeholder="Digite o CEP, ex: 01001000">
+  <button onclick="buscarCEP()">Buscar</button>
+
+  <div id="resultado"></div>
+
+  <script>
+    async function buscarCEP() {
+      const cep = document.getElementById('cep').value.replace(/\D/g, '');
+      const resultado = document.getElementById('resultado');
+
+      if (cep.length !== 8) {
+        resultado.innerHTML = 'Digite um CEP com 8 números.';
+        return;
+      }
+
+      resultado.innerHTML = 'Buscando...';
+
+      try {
+        const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const dados = await resposta.json();
+
+        if (dados.erro) {
+          resultado.innerHTML = 'CEP não encontrado.';
+          return;
+        }
+
+        resultado.innerHTML = `
+          <p><strong>Rua:</strong> ${dados.logradouro}</p>
+          <p><strong>Bairro:</strong> ${dados.bairro}</p>
+          <p><strong>Cidade:</strong> ${dados.localidade} - ${dados.uf}</p>
+        `;
+      } catch (erro) {
+        resultado.innerHTML = 'Erro ao buscar. Verifique sua internet e tente de novo.';
+      }
+    }
+  </script>
+</body>
+</html>
