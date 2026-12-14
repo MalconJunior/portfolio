@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Login</title>
+  <style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0f0f1a, #2d1b4e);
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  h1 {
+    color: #a855f7;
+    margin-bottom: 20px;
+  }
+
+  h2 {
+    color: #c084fc;
+    margin-top: 30px;
+  }
+
+  input {
+    padding: 12px;
+    width: 280px;
+    max-width: 90%;
+    border: 2px solid #a855f7;
+    border-radius: 8px;
+    background: #1a1a2e;
+    color: white;
+    font-size: 15px;
+    outline: none;
+    margin: 5px;
+  }
+
+  input:focus {
+    border-color: #c084fc;
+  }
+
+  button {
+    padding: 12px 20px;
+    background: #a855f7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #9333ea;
+  }
+
+  #mensagem {
+    color: #c084fc;
+    font-weight: bold;
+    margin-top: 20px;
+  }
+
+  #area-protegida {
+    background: #1a1a2e;
+    border: 1px solid #a855f7;
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 500px;
+    margin: 30px auto 0;
+  }
+</style>
+</head>
+<body>
+  <h1>Sistema de Login</h1>
+
+  <h2>Cadastrar</h2>
+  <input id="cadastro-usuario" placeholder="Usuário">
+  <input id="cadastro-senha" type="password" placeholder="Senha">
+  <button onclick="cadastrar()">Cadastrar</button>
+
+  <h2>Entrar</h2>
+  <input id="login-usuario" placeholder="Usuário">
+  <input id="login-senha" type="password" placeholder="Senha">
+  <button onclick="entrar()">Entrar</button>
+
+  <p id="mensagem"></p>
+
+  <div id="area-protegida" style="display: none;">
+    <h2>Área Protegida</h2>
+    <p>Você está logado! Só quem tem conta vê essa parte.</p>
+    <button onclick="sair()">Sair</button>
+  </div>
+
+  <script>
+    let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+const logado = localStorage.getItem('usuarioLogado');
+if (logado) {
+  document.getElementById('area-protegida').style.display = 'block';
+  document.getElementById('mensagem').textContent = 'Bem-vindo de volta, ' + logado + '!';
+}
+
+function hashSenha(senha) {
+  let hash = 0;
+  for (let i = 0; i < senha.length; i++) {
+    hash = ((hash << 5) - hash) + senha.charCodeAt(i);
+    hash = hash & hash;
+  }
+  return hash.toString(16);
+}
+
+function cadastrar() {
+  const usuario = document.getElementById('cadastro-usuario').value.trim();
+  const senha = document.getElementById('cadastro-senha').value;
+  const mensagem = document.getElementById('mensagem');
+
+  if (!usuario || !senha) {
+    mensagem.textContent = 'Preencha usuário e senha.';
+    return;
+  }
+
+  if (usuarios.find(function(u) { return u.usuario === usuario; })) {
+    mensagem.textContent = 'Esse usuário já existe.';
+    return;
+  }
+
+  usuarios.push({ usuario: usuario, senha: hashSenha(senha) });
+  localStorage.setItem('usuarios', JSON.stringify(usuarios));
+
+  mensagem.textContent = 'Usuário cadastrado com sucesso! Agora faça login.';
+  document.getElementById('cadastro-usuario').value = '';
+  document.getElementById('cadastro-senha').value = '';
+}
+function entrar() {
+  const usuario = document.getElementById('login-usuario').value.trim();
+  const senha = document.getElementById('login-senha').value;
+  const mensagem = document.getElementById('mensagem');
+
+  const encontrado = usuarios.find(function(u) { return u.usuario === usuario; });
+
+  if (!encontrado || encontrado.senha !== hashSenha(senha)) {
+    mensagem.textContent = 'Usuário ou senha incorretos.';
+    return;
+  }
+
+  localStorage.setItem('usuarioLogado', usuario);
+  document.getElementById('area-protegida').style.display = 'block';
+  mensagem.textContent = 'Bem-vindo, ' + usuario + '!';
+  document.getElementById('login-usuario').value = '';
+  document.getElementById('login-senha').value = '';
+}
+
+function sair() {
+  localStorage.removeItem('usuarioLogado');
+  document.getElementById('area-protegida').style.display = 'none';
+  document.getElementById('mensagem').textContent = 'Você saiu.';
+}
+
+ </script>
+</body>
+</html>
